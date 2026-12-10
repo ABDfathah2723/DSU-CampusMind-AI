@@ -1,0 +1,7 @@
+flask
+flask-sqlalchemy
+pymupdf
+sentence-transformers
+faiss-cpu
+numpy
+requests

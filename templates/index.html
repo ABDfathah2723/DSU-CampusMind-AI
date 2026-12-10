@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSU CampusMind AI</title>
+<style>
+:root{--p1:#3b1259;--p2:#5b2a8c;--gold:#f5b81c;--bg:#f4f4f8;--bd:#e4e2ee;--ink:#17152b;--muted:#68657a;--good:#16834b;--bad:#c0392b}
+*{box-sizing:border-box;margin:0}body{font-family:Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.top{background:var(--p1);color:#fff;padding:13px 5%;border-bottom:4px solid var(--gold);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.crest{width:43px;height:43px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:800}.top h1{font-size:20px}.top small{color:#d8c7eb;display:block;font-size:12px}.sp{margin-left:auto}
+.wrap{max-width:1050px;margin:25px auto;padding:0 16px}.card{background:#fff;border:1px solid var(--bd);border-radius:15px;padding:20px;box-shadow:0 4px 18px rgba(59,18,89,.07);margin-bottom:16px}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--bd);border-radius:10px;margin:7px 0 11px;font:inherit;background:#fff;color:var(--ink)}input[type=file]{padding:10px}
+button{background:var(--gold);color:var(--p1);border:0;padding:10px 18px;border-radius:999px;font-weight:700;cursor:pointer;margin:3px}button.s{background:var(--p2);color:#fff}button.outline{background:#fff;border:1px solid var(--p2);color:var(--p2)}button.danger{background:#c0392b;color:#fff;padding:5px 11px}button:disabled{opacity:.55;cursor:not-allowed}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:#fff;border:1px solid var(--p2);color:var(--p2)}.tabs button.on{background:var(--p2);color:#fff}
+.m{padding:12px 15px;border-radius:13px;margin:9px 0;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}.u{background:var(--p2);color:#fff;margin-left:auto}.a{background:var(--bg);border:1px solid var(--bd)}
+.src{display:inline-block;background:#fff4d1;border:1px solid var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;margin:7px 5px 0 0;color:#28223a}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.err{color:var(--bad);font-size:14px}.hide{display:none!important}#log{max-height:48vh;overflow:auto;padding:4px 0}
+.hint{font-size:13px;color:var(--muted);margin:5px 0 12px}.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:5px 10px;border-radius:999px;background:#f2f0f7;color:#51465e}.dot{width:8px;height:8px;border-radius:50%;background:#999}.dot.good{background:var(--good)}.dot.bad{background:var(--bad)}
+.mode{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 13px}.mode label{display:flex;gap:7px;align-items:center;border:1px solid var(--bd);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:14px}.mode input{width:auto;margin:0;accent-color:var(--p2)}
+.answer{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}.answer-head{font-weight:700;margin-bottom:8px}.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.progress{height:7px;background:#eeeaf4;border-radius:99px;overflow:hidden;margin:10px 0}.progress>span{display:block;width:35%;height:100%;background:var(--gold);animation:slide 1.2s ease-in-out infinite alternate}@keyframes slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+small.muted{color:var(--muted)}h2,h3{margin-bottom:9px}hr{border:0;border-top:1px solid var(--bd);margin:18px 0}
+@media(max-width:650px){.wrap{margin:15px auto}.card{padding:15px}.top{padding:10px 4%}.m{max-width:100%}.sp{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="crest">DSU</div><div><h1>DSU CampusMind AI</h1><small>One Intelligent Assistant.</small></div>
+<span class="sp" id="who"></span><span class="status" id="aiStatus"><i class="dot"></i><span>Checking AI...</span></span><button class="s hide" id="out" onclick="logout()">Logout</button></div>
+<div class="wrap">
+<div id="auth" class="card"><h2 id="at">Login</h2>
+ <div id="reg" class="hide"><input id="name" placeholder="Full name"><select id="role"><option value="student">Student</option><option value="faculty">Faculty</option></select><input id="school" placeholder="School / department"><input id="prog" placeholder="Programme"></div>
+ <input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (8+ characters)">
+ <button onclick="auth()" id="ab">Login</button><button class="s" onclick="tog()">Login / Register</button><p class="err" id="ae"></p></div>
+<div id="app" class="hide">
+ <div class="tabs" id="tabs"></div>
+ <section id="t-chat" class="card"><h3>AI University Assistant</h3><p class="hint">Both mode: checks available official DSU documents and adds a clearly labelled general AI explanation. General knowledge is not an official university policy.</p>
+  <div id="log"></div><input id="q" placeholder="Ask about DSU or a learning topic..." onkeydown="if(event.key==='Enter')ask()"><button id="sendBtn" onclick="ask()">Send</button><button class="s" onclick="clearChat()">Clear chat</button></section>
+ <section id="t-pdf" class="card hide"><h3>Smart PDF Assistant</h3><p class="hint">Upload a textbook or select an indexed PDF. Answers can use textbook content, general AI knowledge, or both.</p>
+  <label for="ptitle">Document title</label><input id="ptitle" placeholder="e.g. Generative AI and LLM Textbook">
+  <input type="file" id="pfile" accept="application/pdf,.pdf"><button id="uploadBtn" onclick="up('/api/upload','pfile','ptitle')">Upload PDF</button>
+  <div id="uploadProgress" class="hide"><div class="progress"><span></span></div><p class="hint">Extracting text and creating searchable PDF chunks. Large PDFs may take a few minutes.</p></div>
+  <label for="pdoc">Select document</label><select id="pdoc"><option value="">No PDF uploaded yet</option></select><p class="hint" id="docInfo">Select a document to see its indexed page and chunk count.</p>
+  <label>Answer mode</label><div class="mode">
+   <label><input type="radio" name="pdfmode" value="document"> Textbook Only</label>
+   <label><input type="radio" name="pdfmode" value="general"> General AI</label>
+   <label><input type="radio" name="pdfmode" value="both" checked> Both</label>
+  </div>
+  <label for="pq">Your question</label><input id="pq" placeholder="e.g. What is a Large Language Model?" onkeydown="if(event.key==='Enter')pask()">
+  <div class="actions"><button id="askPdfBtn" onclick="pask()">Ask</button><button class="s studyBtn" onclick="gen('/api/pdf/summarize',{})">Summarize</button><button class="s studyBtn" onclick="gen('/api/pdf/generate-questions',{kind:'mcq'})">MCQs</button><button class="s studyBtn" onclick="gen('/api/pdf/generate-questions',{kind:'important'})">Important Qs</button><button class="s studyBtn" onclick="gen('/api/pdf/generate-questions',{kind:'notes'})">Notes</button></div>
+  <div id="studyProgress" class="hide"><div class="progress"><span></span></div><p class="hint">Reading the indexed textbook in batches. This can take several minutes for a long PDF.</p></div>
+  <div id="pout" class="m a hide"><div class="answer" id="panswer"></div><div id="psources"></div><div class="actions"><button class="outline" onclick="copyAnswer()">Copy answer</button><button class="outline" onclick="downloadAnswer()">Download TXT</button></div></div>
+ </section>
+ <section id="t-news" class="card hide"><h3>Announcements</h3><div id="news"></div></section>
+ <section id="t-admin" class="card hide"><h3>Admin dashboard</h3><p id="stats" class="hint"></p>
+  <h4>Upload official DSU document</h4><input id="atitle" placeholder="Official document title"><input id="acat" placeholder="Category (Exams, Services...)"><input type="file" id="afile" accept="application/pdf,.pdf"><button id="officialUploadBtn" onclick="up('/api/admin/documents','afile','atitle','acat')">Upload official PDF</button><div id="adocs"></div><hr>
+  <h4>Publish announcement</h4><input id="ntitle" placeholder="Announcement title"><textarea id="nbody" placeholder="Details" rows="4"></textarea><button onclick="post()">Publish</button></section>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);let me=null,isReg=false,lastAnswer='';
+async function api(url,body,method){const options={method:method||(body?'POST':'GET'),credentials:'same-origin'};if(body instanceof FormData)options.body=body;else if(body){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body)}const response=await fetch(url,options);const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||`Request failed (${response.status})`);return data}
+function tog(){isReg=!isReg;$('reg').classList.toggle('hide',!isReg);$('at').textContent=$('ab').textContent=isReg?'Register':'Login';$('ae').textContent=''}
+async function auth(){try{$('ae').textContent='';const data=await api(isReg?'/api/register':'/api/login',{name:$('name').value,role:$('role').value,school:$('school').value,programme:$('prog').value,email:$('email').value,password:$('pw').value});me=data.user;start()}catch(error){$('ae').textContent=error.message}}
+async function logout(){try{await api('/api/logout',{})}finally{location.reload()}}
+function start(){$('auth').classList.add('hide');$('app').classList.remove('hide');$('out').classList.remove('hide');$('who').textContent=me.name+' ('+me.role+')';const tabs=[['chat','Assistant'],['pdf','PDF Assistant'],['news','Announcements']];if(me.role==='admin')tabs.push(['admin','Admin']);$('tabs').innerHTML='';tabs.forEach(([key,label])=>{const button=document.createElement('button');button.textContent=label;button.id='b-'+key;button.onclick=()=>show(key);$('tabs').appendChild(button)});show('chat');checkAI()}
+function show(key){['chat','pdf','news','admin'].forEach(name=>{$('t-'+name).classList.toggle('hide',name!==key);const button=$('b-'+name);if(button)button.classList.toggle('on',name===key)});if(key==='pdf'||key==='admin')docs();if(key==='news')news();if(key==='admin')stats()}
+async function checkAI(){try{const data=await api('/api/health');$('aiStatus').innerHTML='<i class="dot '+(data.model_installed?'good':'bad')+'"></i><span>'+escapeHTML(data.message)+'</span>'}catch(error){$('aiStatus').innerHTML='<i class="dot bad"></i><span>Ollama offline — check local service</span>'}}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function bubble(text,kind,sources){const element=document.createElement('div');element.className='m '+kind;element.textContent=text;(sources||[]).forEach(source=>{const badge=document.createElement('div');badge.className='src';badge.textContent='Source: '+source;element.appendChild(badge)});$('log').appendChild(element);$('log').scrollTop=$('log').scrollHeight;return element}
+function clearChat(){$('log').innerHTML=''}
+async function ask(){const question=$('q').value.trim();if(!question)return;$('q').value='';$('sendBtn').disabled=true;bubble(question,'u');const waiting=bubble('Thinking...','a');try{const data=await api('/api/chat',{message:question});waiting.remove();bubble(data.answer,'a',data.sources)}catch(error){waiting.textContent=error.message}finally{$('sendBtn').disabled=false;$('q').focus()}}
+async function up(url,fileId,titleId,categoryId){const file=$(fileId).files[0];if(!file){alert('Choose a PDF file first.');return}const form=new FormData();form.append('file',file);form.append('title',$(titleId).value);if(categoryId)form.append('category',$(categoryId).value);const isPersonal=url==='/api/upload';const button=$(isPersonal?'uploadBtn':'officialUploadBtn');button.disabled=true;if(isPersonal)$('uploadProgress').classList.remove('hide');try{const data=await api(url,form);alert(`PDF uploaded and indexed successfully. ${data.chunks||0} text chunks created.`);$(fileId).value='';await docs()}catch(error){alert(error.message)}finally{button.disabled=false;if(isPersonal)$('uploadProgress').classList.add('hide')}}
+async function docs(){try{const data=await api('/api/documents');const select=$('pdoc');const previous=select.value;select.innerHTML='';if(!data.items.length){const option=document.createElement('option');option.value='';option.textContent='No PDF uploaded yet';select.appendChild(option)}data.items.forEach(doc=>{const option=document.createElement('option');option.value=doc.id;option.textContent=`${doc.title} (${doc.scope})`;option.dataset.pages=doc.pages;option.dataset.chunks=doc.chunks;select.appendChild(option)});if([...select.options].some(option=>option.value===previous))select.value=previous;updateDocInfo();if(me.role==='admin'){$('adocs').innerHTML='';data.items.filter(doc=>doc.scope==='official').forEach(doc=>{const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=`${doc.title} — ${doc.pages} pages, ${doc.chunks} chunks`;const button=document.createElement('button');button.className='danger';button.textContent='Delete';button.onclick=async()=>{if(!confirm('Delete this official document and its indexed content?'))return;try{await api('/api/admin/documents/'+doc.id,null,'DELETE');await docs()}catch(error){alert(error.message)}};row.append(label,button);$('adocs').appendChild(row)})}}catch(error){$('docInfo').textContent=error.message}}
+function updateDocInfo(){const option=$('pdoc').selectedOptions[0];$('docInfo').textContent=option&&option.value?`Indexed pages: ${option.dataset.pages||0} | Searchable chunks: ${option.dataset.chunks||0}`:'Select or upload a PDF.'}
+$('pdoc').addEventListener('change',updateDocInfo);
+function selectedMode(){return document.querySelector('input[name="pdfmode"]:checked')?.value||'both'}
+async function showPDFResult(promise,buttonId,progressId){const button=$(buttonId);if(button)button.disabled=true;if(progressId)$(progressId).classList.remove('hide');$('pout').classList.remove('hide');$('panswer').textContent='Working... The local AI may take a few minutes.';$('psources').innerHTML='';try{const data=await promise;lastAnswer=data.answer||'';$('panswer').textContent=lastAnswer;(data.sources||[]).forEach(source=>{const badge=document.createElement('span');badge.className='src';badge.textContent='Source: '+source;$('psources').appendChild(badge)})}catch(error){lastAnswer='';$('panswer').textContent=error.message}finally{if(button)button.disabled=false;if(progressId)$(progressId).classList.add('hide')}}
+function pask(){const docId=Number($('pdoc').value);const question=$('pq').value.trim();if(!docId){alert('Upload or select a PDF first.');return}if(!question){alert('Enter a question about the PDF.');return}showPDFResult(api('/api/pdf/ask',{doc_id:docId,question,mode:selectedMode()}),'askPdfBtn',null)}
+function gen(url,body){const docId=Number($('pdoc').value);if(!docId){alert('Upload or select a PDF first.');return}document.querySelectorAll('.studyBtn').forEach(button=>button.disabled=true);showPDFResult(api(url,{...body,doc_id:docId}),null,'studyProgress').finally(()=>document.querySelectorAll('.studyBtn').forEach(button=>button.disabled=false))}
+function copyAnswer(){if(!lastAnswer)return;navigator.clipboard.writeText(lastAnswer).then(()=>alert('Answer copied.')).catch(()=>alert('Could not copy. Select and copy the answer manually.'))}
+function downloadAnswer(){if(!lastAnswer)return;const blob=new Blob([lastAnswer],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='DSU_CampusMind_Answer.txt';link.click();URL.revokeObjectURL(url)}
+async function news(){try{const data=await api('/api/announcements');$('news').innerHTML='';if(!data.items.length){$('news').textContent='No announcements available.';return}data.items.forEach(item=>{const row=document.createElement('div');row.className='row';const text=document.createElement('span');text.textContent=`${item.at} — ${item.title}: ${item.body}`;row.appendChild(text);$('news').appendChild(row)})}catch(error){$('news').textContent=error.message}}
+async function stats(){try{const data=await api('/api/admin/dashboard');$('stats').textContent=`Users: ${data.users} | Official documents: ${data.documents} | AI queries: ${data.queries}`}catch(error){$('stats').textContent=error.message}}
+async function post(){try{await api('/api/admin/announcements',{title:$('ntitle').value,body:$('nbody').value});alert('Announcement published.');$('ntitle').value='';$('nbody').value='';await news()}catch(error){alert(error.message)}}
+api('/api/profile').then(data=>{me=data.user;start()}).catch(()=>{});
+</script>
+</body></html>

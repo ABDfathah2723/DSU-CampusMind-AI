@@ -1,0 +1,34 @@
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+secret.key
+
+# Database and private data
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded documents
+documents/personal/
+documents/faculty/
+
+# Model and vector files
+*.faiss
+*.index
+models/
+ollama_models/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
